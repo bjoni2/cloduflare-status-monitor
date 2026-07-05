@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloudflare Status Monitor - Subscribe</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #666;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input[type="email"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="email"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .checkbox-group {
+            margin-bottom: 15px;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .checkbox-label:hover {
+            background: #f5f5f5;
+        }
+
+        input[type="checkbox"],
+        input[type="radio"] {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .radio-group {
+            margin-bottom: 20px;
+        }
+
+        .radio-label {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .radio-label:hover {
+            border-color: #667eea;
+            background: #f9f9ff;
+        }
+
+        .radio-label input:checked + span {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .help-text {
+            font-size: 14px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-operational {
+            background: #10b981;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: #999;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔔 Cloudflare Status Monitor</h1>
+            <p>Stay informed about Cloudflare service status</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('subscribe')">Subscribe</button>
+            <button class="tab" onclick="switchTab('unsubscribe')">Unsubscribe</button>
+        </div>
+
+        <div id="alert" class="alert"></div>
+
+        <!-- Subscribe Tab -->
+        <div id="subscribe-tab" class="tab-content active">
+            <form id="subscribe-form">
+                <div class="form-group">
+                    <label for="subscribe-email">Email Address</label>
+                    <input type="email" id="subscribe-email" name="email" required placeholder="your@email.com">
+                </div>
+
+                <div class="form-group">
+                    <div class="section-title">Incident Notifications</div>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="incidents" value="all" checked>
+                            <span>All incidents</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="incidents" value="critical">
+                            <span>Critical & Major only</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="incidents" value="major">
+                            <span>Major only</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="incidents" value="none">
+                            <span>None</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="section-title">Maintenance Notifications</div>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="maintenance" value="true" checked>
+                            <span>Active maintenance windows</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="upcoming_maintenance" value="true" checked>
+                            <span>Upcoming scheduled maintenance</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="section-title">Component-Specific Alerts (Optional)</div>
+                    <p class="help-text">Leave unchecked to receive alerts for all components</p>
+                    <div class="checkbox-group" id="components-list">
+                        <!-- Will be populated dynamically -->
+                    </div>
+                </div>
+
+                <button type="submit" id="subscribe-btn">Subscribe to Notifications</button>
+            </form>
+        </div>
+
+        <!-- Unsubscribe Tab -->
+        <div id="unsubscribe-tab" class="tab-content">
+            <form id="unsubscribe-form">
+                <div class="form-group">
+                    <label for="unsubscribe-email">Email Address</label>
+                    <input type="email" id="unsubscribe-email" name="email" required placeholder="your@email.com">
+                    <p class="help-text">Enter the email you want to unsubscribe</p>
+                </div>
+
+                <button type="submit" id="unsubscribe-btn">Unsubscribe</button>
+            </form>
+        </div>
+
+        <div class="footer">
+            <p>Powered by Cloudflare Workers • <a href="https://www.cloudflarestatus.com" target="_blank" style="color: #667eea;">View Status Page</a></p>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin;
+
+        // Tab switching
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`${tab}-tab`).classList.add('active');
+            hideAlert();
+        }
+
+        // Alert functions
+        function showAlert(message, type) {
+            const alert = document.getElementById('alert');
+            alert.className = `alert alert-${type} show`;
+            alert.textContent = message;
+            setTimeout(() => hideAlert(), 5000);
+        }
+
+        function hideAlert() {
+            document.getElementById('alert').classList.remove('show');
+        }
+
+        // Load components
+        async function loadComponents() {
+            try {
+                const response = await fetch(`${API_BASE}/api/components`);
+                const data = await response.json();
+                
+                const container = document.getElementById('components-list');
+                if (data.components && data.components.length > 0) {
+                    data.components.forEach(component => {
+                        const label = document.createElement('label');
+                        label.className = 'checkbox-label';
+                        label.innerHTML = `
+                            <input type="checkbox" name="component" value="${component.id}">
+                            <span>${component.name}</span>
+                        `;
+                        container.appendChild(label);
+                    });
+                }
+            } catch (error) {
+                console.error('Failed to load components:', error);
+            }
+        }
+
+        // Subscribe form
+        document.getElementById('subscribe-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('subscribe-btn');
+            btn.disabled = true;
+            btn.textContent = 'Subscribing...';
+
+            const formData = new FormData(e.target);
+            const email = formData.get('email');
+            const incidents = formData.get('incidents');
+            const maintenance = formData.get('maintenance') === 'true';
+            const upcoming_maintenance = formData.get('upcoming_maintenance') === 'true';
+            const components = Array.from(e.target.querySelectorAll('input[name="component"]:checked'))
+                .map(cb => cb.value);
+
+            try {
+                const response = await fetch(`${API_BASE}/api/subscribe`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        email,
+                        notification_preferences: {
+                            incidents,
+                            maintenance,
+                            upcoming_maintenance,
+                            components
+                        }
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showAlert('✅ Subscription successful! Please check your email to verify.', 'success');
+                    e.target.reset();
+                } else {
+                    showAlert(`❌ ${data.error || 'Subscription failed'}`, 'error');
+                }
+            } catch (error) {
+                showAlert('❌ Network error. Please try again.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Subscribe to Notifications';
+            }
+        });
+
+        // Unsubscribe form
+        document.getElementById('unsubscribe-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('unsubscribe-btn');
+            btn.disabled = true;
+            btn.textContent = 'Unsubscribing...';
+
+            const formData = new FormData(e.target);
+            const email = formData.get('email');
+
+            try {
+                const response = await fetch(`${API_BASE}/api/unsubscribe`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showAlert('✅ Successfully unsubscribed!', 'success');
+                    e.target.reset();
+                } else {
+                    showAlert(`❌ ${data.error || 'Unsubscribe failed'}`, 'error');
+                }
+            } catch (error) {
+                showAlert('❌ Network error. Please try again.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Unsubscribe';
+            }
+        });
+
+        // Check for verification token in URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const verified = urlParams.get('verified');
+        if (verified === 'true') {
+            showAlert('✅ Email verified successfully! You will now receive notifications.', 'success');
+        } else if (verified === 'false') {
+            showAlert('❌ Email verification failed. Please try subscribing again.', 'error');
+        }
+
+        // Load components on page load
+        loadComponents();
+    </script>
+</body>
+</html>

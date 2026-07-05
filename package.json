@@ -1,0 +1,18 @@
+{
+  "name": "cloudflare-status-monitor",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy --minify",
+    "cf-typegen": "wrangler types --env-interface CloudflareBindings",
+    "db:migrate": "wrangler d1 migrations apply cloudflare_monitor_db",
+    "db:migrate:local": "wrangler d1 migrations apply cloudflare_monitor_db --local"
+  },
+  "dependencies": {
+    "hono": "^4.10.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241127.0",
+    "wrangler": "^4.4.0"
+  }
+}

@@ -1,0 +1,34 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "cloudflare-status-monitor",
+	"main": "src/index.ts",
+	"compatibility_date": "2025-12-04",
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "cloudflare_monitor_db",
+			"database_id": "d00456e0-0ed1-4f7a-8740-1bad61c1917e"
+		}
+	],
+	"triggers": {
+		"crons": ["*/5 * * * *"]
+	},
+	"vars": {
+		"FRONTEND_URL": "https://cloudflare-status-monitor.bjonimerkuri1.workers.dev"
+	},
+	"rules": [
+		{
+			"type": "Text",
+			"globs": ["**/*.html"],
+			"fallthrough": true
+		}
+	]
+	// Add these in .dev.vars for local development:
+	// JWT_SECRET=your-secret-key
+	// MAILJET_API_KEY=your-mailjet-api-key
+	// MAILJET_API_SECRET=your-mailjet-api-secret
+	// MAILJET_FROM_EMAIL=noreply@yourdomain.com
+	// MAILJET_FROM_NAME=Cloudflare Status Monitor
+	// SLACK_WEBHOOK_SECRET=your-slack-secret (optional)
+	// TEAMS_WEBHOOK_SECRET=your-teams-secret (optional)
+}
